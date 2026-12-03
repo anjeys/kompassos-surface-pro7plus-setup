@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+MODE="${1:-hd}"
+case "$MODE" in
+  ultra|912)
+    W=912;  H=608;  D=120
+    DESC="ULTRA FPS (912x608 @ 120 dpi — скейлинг 1:3, макс FPS)"
+    ;;
+  balanced|1200)
+    W=1200; H=800;  D=150
+    DESC="BALANCED (1200x800 @ 150 dpi — пропорции 3:2)"
+    ;;
+  hd|1368|optimal)
+    W=1368; H=912;  D=160
+    DESC="OPTIMAL HD (1368x912 @ 160 dpi — точный скейлинг 1:2 матрицы 2736x1824 + аккуратные иконки)"
+    ;;
+  qhd|1824)
+    W=1824; H=1216; D=210
+    DESC="QHD+ (1824x1216 @ 210 dpi — высокая чёткость 2:3)"
+    ;;
+  *)
+    echo "Использование: waydroid-res [ultra | balanced | hd | qhd]"
+    exit 1
+    ;;
+esac
+
+echo "Применяю профиль: $DESC"
+sudo waydroid shell -- wm size "${W}x${H}"
+sudo waydroid shell -- wm density "${D}"
+sudo sed -i -E "s|^/system/bin/wm size .*|/system/bin/wm size ${W}x${H}|; s|^/system/bin/wm density .*|/system/bin/wm density ${D}|" /var/lib/waydroid/overlay/system/etc/resetprop.sh
+sudo waydroid shell -- wm size
+sudo waydroid shell -- wm density

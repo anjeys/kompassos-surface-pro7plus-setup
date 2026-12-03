@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
+  nohup waydroid session start >~/waydroid-session.log 2>&1 &
+  for i in $(seq 1 25); do
+    [ "$(sudo waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 2
+  done
+fi
+nohup waydroid show-full-ui >~/waydroid-ui.log 2>&1 &
