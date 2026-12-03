@@ -38,3 +38,8 @@
 ## Заметка по настройке панели KDE Plasma
 - Масштаб экрана KDE Plasma установлен на **240% (`Scale: 2.4` / `1140x760`)** (`kscreen-doctor output.eDP-1.mode.1 output.eDP-1.scale.2.4`).
 - **Видимость нижней панели меняется вручную:** Правый клик по панели → *Настроить панель (Show Panel Configuration)* → *Видимость (Visibility)* → выбрать *Скрывать автоматически (Auto Hide)* или *Окна могут перекрывать (Dodge Windows)*.
+
+## Фикс вылета AIDA64 при создании отчёта (`libaida_cpuid.so` / `Java_com_finalwire_aidaengine_SysInfo_getCpuidReg+109`)
+
+- **Причина бага:** В 64-битной библиотеке `split_config.x86_64.apk!libaida_cpuid.so` (STORED по смещению `0x4000`) функция `Java_com_finalwire_aidaengine_SysInfo_getCpuidReg` (`0x07d0`) сохраняет 64-битный указатель `JNIEnv *env` в регистр `rbx` (`mov rbx, rdi`). Вокруг инструкции `cpuid` по смещению `0x0813` (`0x4813` в APK) использована 32-битная вставка `89 df 0f a2 89 de 89 fb` (`mov edi, ebx; cpuid; mov esi, ebx; mov ebx, edi`), которая обнуляет старшие 32 бита регистра `rbx` и приводит к `SIGSEGV` на `0x083d` (`+109`) при вызове `(*env)->SetIntArrayRegion`.
+- **Решение (`bin/waydroid-fix-aida64`):** 8-байтный бинарный патч по смещению `0x4813` заменяет `89 df 0f a2 89 de 89 fb` на `53 0f a2 89 de 5b 90 90` (`push rbx; cpuid; mov esi, ebx; pop rbx; nop; nop`), сохраняя полный 64-битный указатель `JNIEnv*` на стеке.

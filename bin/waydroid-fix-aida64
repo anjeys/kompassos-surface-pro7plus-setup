@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Патч бага 64-битного регистра rbx (JNIEnv*) вокруг инструкции cpuid в AIDA64 (split_config.x86_64.apk!libaida_cpuid.so)
+# Заменяет по смещению 0x4813 (0x4000 + 0x0813):
+#   89 df 0f a2 89 de 89 fb (mov edi,ebx; cpuid; mov esi,ebx; mov ebx,edi -> обнуляет верхние 32 бита rbx!)
+# на:
+#   53 0f a2 89 de 5b 90 90 (push rbx; cpuid; mov esi,ebx; pop rbx; nop; nop)
+
+set -e
+AIDA_SPLIT=$(sudo find "$HOME/.local/share/waydroid/data/app" /var/lib/waydroid/data/app -maxdepth 3 -name "split_config.x86_64.apk" 2>/dev/null | grep aida64 | head -n 1 || true)
+
+if [ -z "$AIDA_SPLIT" ]; then
+  echo "[INFO] AIDA64 (split_config.x86_64.apk) не найдена — пропуск патча."
+  exit 0
+fi
+
+sudo python3 - "$AIDA_SPLIT" <<'PY_EOF'
+import sys
+
+apk_path = sys.argv[1]
+offset = 0x4000 + 0x0813  # 0x4813 (Java_com_finalwire_aidaengine_SysInfo_getCpuidReg + 0x43)
+orig = bytes.fromhex("89df0fa289de89fb")
+patch = bytes.fromhex("530fa289de5b9090")
+
+with open(apk_path, "r+b") as f:
+    f.seek(offset)
+    cur = f.read(8)
+    if cur == orig:
+        f.seek(offset)
+        f.write(patch)
+        print(f"[OK] AIDA64 пропатчена по смещению 0x{offset:x}: {orig.hex()} -> {patch.hex()}")
+    elif cur == patch:
+        print(f"[OK] AIDA64 уже пропатчена (0x{offset:x} = {patch.hex()})")
+    else:
+        print(f"[WARN] Неожиданные байты в {apk_path} по 0x{offset:x}: {cur.hex()}")
+PY_EOF
+
+if waydroid status 2>/dev/null | grep -q "RUNNING"; then
+  sudo waydroid shell -- am force-stop com.finalwire.aida64 2>/dev/null || true
+fi

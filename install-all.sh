@@ -65,3 +65,8 @@ cp "$DIR/bin/"* ~/.local/bin/
 chmod +x ~/.local/bin/waydroid-*
 
 echo "[8/8] Все настройки успешно установлены!"
+
+# Патч AIDA64 (libaida_cpuid.so 64-bit rbx cpuid crash fix)
+if [ -x "$HOME/.local/bin/waydroid-fix-aida64" ]; then
+    "$HOME/.local/bin/waydroid-fix-aida64" || true
+fi
