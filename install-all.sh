@@ -87,8 +87,8 @@ if [ -f "$REPO_DIR/configs/iptsd/iptsd.conf" ]; then
     sudo chmod 644 /etc/iptsd.conf
     sudo systemctl restart "iptsd@*.service" 2>/dev/null || true
 fi
-if [ -f "$REPO_DIR/configs/waydroid/waydroid-touch.idc" ]; then
+if [ -f "$REPO_DIR/configs/waydroid/wayland_touch.idc" ]; then
     sudo mkdir -p /var/lib/waydroid/overlay/system/usr/idc
-    sudo cp "$REPO_DIR/configs/waydroid/waydroid-touch.idc" /var/lib/waydroid/overlay/system/usr/idc/waydroid-touch.idc
-    sudo chmod 644 /var/lib/waydroid/overlay/system/usr/idc/waydroid-touch.idc
+    sudo cp "$REPO_DIR/configs/waydroid/wayland_touch.idc" /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
+    sudo chmod 644 /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
 fi

@@ -32,6 +32,11 @@ done
 "$RP" -n ro.soc.manufacturer "Qualcomm"
 "$RP" -n ro.soc.model "SM8550-AC"
 "$RP" -n ro.hardware.chipname "SM8550"
+"$RP" -n ro.product.board "kalama"
+"$RP" -n ro.bootloader "S918BXXU3AWGJ"
+"$RP" -n ro.boot.bootloader "S918BXXU3AWGJ"
+"$RP" -n ro.boot.hardware "qcom"
+"$RP" -n ro.build.characteristics "nosdcard"
 
 # 3. Затираем свойства LineageOS
 "$RP" -n ro.lineage.device "dm3q"
