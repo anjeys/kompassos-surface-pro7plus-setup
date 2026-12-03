@@ -1,0 +1,15 @@
+[General]
+Order=chrome-fix,chrome-dev,steam-flathub-fix,waydroid-fullscreen
+count=4
+
+[waydroid-fullscreen]
+Description=Waydroid Fullscreen 3:2 No Panel
+wmclass=waydroid
+wmclasscomplete=false
+wmclassmatch=2
+types=1
+fullscreen=true
+fullscreenrule=2
+noborder=true
+noborderrule=2
+
