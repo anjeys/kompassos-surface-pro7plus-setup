@@ -1,2 +1,3 @@
-# Скрываем сырой однопальцевый тач ядра ithc от libinput, чтобы работал только мультитач IPTSD Virtual Touchscreen
-ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Intel Touch Host Controller", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+# Скрываем сырой однопальцевый тач и сырой стилус ithc от libinput, чтобы они не сбивали мультитач IPTSD
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="Intel Touch Host Controller Touchscreen", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="Intel Touch Host Controller Stylus", ENV{LIBINPUT_IGNORE_DEVICE}="1"

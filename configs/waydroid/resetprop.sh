@@ -61,3 +61,11 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     fi
     sleep 1
 done
+
+# 6. Убираем панель 3 кнопок снизу (чистые жесты: свайп снизу = Домой, свайп справа = Назад, левый край свободен для джойстика)
+/system/bin/settings --lineage put system enable_taskbar 0 2>/dev/null || true
+/system/bin/settings --lineage put system navigation_bar_hint 0 2>/dev/null || true
+/system/bin/cmd overlay disable com.android.internal.systemui.navbar.threebutton 2>/dev/null || true
+/system/bin/cmd overlay enable com.android.internal.systemui.navbar.gestural 2>/dev/null || true
+/system/bin/settings put secure back_gesture_inset_scale_left 0
+/system/bin/settings put secure back_gesture_inset_scale_right 1
