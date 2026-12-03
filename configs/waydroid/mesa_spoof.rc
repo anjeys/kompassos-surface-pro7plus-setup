@@ -1,4 +1,5 @@
 on early-init
     export ignore_discard_framebuffer true
+    export glsl_zero_init true
     export force_gl_vendor Qualcomm
     export force_gl_renderer "Adreno (TM) 630"
