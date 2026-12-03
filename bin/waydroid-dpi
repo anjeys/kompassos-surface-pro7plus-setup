@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 DPI="${1:-140}"
-JOY_DPI="${2:-245}"
+JOY_DPI="${2:-225}"
 echo "Устанавливаю системный DPI: $DPI, физический DPI джойстика в играх (ro.sf.lcd_density): $JOY_DPI"
 sudo sed -i '/^ro\.sf\.lcd_density/d' /var/lib/waydroid/waydroid.cfg
 echo "ro.sf.lcd_density = $JOY_DPI" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
