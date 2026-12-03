@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-D="${1:-180}"
-echo "Выставляю плотность: ${D} dpi и перезапускаю Genshin, чтобы он пересчитал размер иконок..."
-sudo waydroid shell -- am force-stop com.miHoYo.GenshinImpact 2>/dev/null || true
-sudo waydroid shell -- wm density "${D}"
-sudo sed -i -E "s|^/system/bin/wm density .*|/system/bin/wm density ${D}|" /var/lib/waydroid/overlay/system/etc/resetprop.sh
-sudo waydroid shell -- wm size
-sudo waydroid shell -- wm density
+DPI="${1:-140}"
+JOY_DPI="${2:-210}"
+echo "Устанавливаю системный DPI: $DPI, физический DPI джойстика в играх (ro.sf.lcd_density): $JOY_DPI"
+sudo sed -i '/^ro\.sf\.lcd_density/d' /var/lib/waydroid/waydroid.cfg
+echo "ro.sf.lcd_density = $JOY_DPI" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+sudo waydroid upgrade -o >/dev/null 2>&1 || true
+sudo sed -i -E "s|resetprop -n ro\.sf\.lcd_density .*|resetprop -n ro.sf.lcd_density ${JOY_DPI}|" /var/lib/waydroid/overlay/system/etc/init/mesa_spoof.rc
+sudo sed -i -E "s|^/system/bin/wm density .*|/system/bin/wm density ${DPI}|" /var/lib/waydroid/overlay/system/etc/resetprop.sh
+sudo waydroid shell -- wm density "$DPI" 2>/dev/null || true
+echo "[OK] Готово! (Для обновления размера джойстика в Unity перезапусти Waydroid: waydroid-play)"
