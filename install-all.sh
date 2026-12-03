@@ -27,8 +27,8 @@ cp "$DIR/configs/kde/plasmashellrc" ~/.config/plasmashellrc 2>/dev/null || true
 kscreen-doctor output.eDP-1.mode.1 output.eDP-1.scale.2.4 2>/dev/null || true
 
 echo "[5/8] Настройка мультитача Surface Pro 7+ (iptsd keep-running + скрытие сырого дубля ithc)..."
-sudo mkdir -p /etc/systemd/system/iptsd@.service.d
-sudo cp "$DIR/configs/systemd/10-keep-running.conf" /etc/systemd/system/iptsd@.service.d/10-keep-running.conf
+sudo rm -rf /etc/systemd/system/iptsd@.service.d
+sudo cp "$DIR/configs/systemd/iptsd@.service" /etc/systemd/system/iptsd@.service
 sudo cp "$DIR/configs/udev/99-hide-raw-ithc-touch.rules" /etc/udev/rules.d/99-hide-raw-ithc-touch.rules
 sudo systemctl daemon-reload
 sudo udevadm control --reload-rules

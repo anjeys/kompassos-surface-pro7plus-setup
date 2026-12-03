@@ -1,0 +1,10 @@
+[Unit]
+Description=Intel Precise Touch & Stylus Daemon
+Documentation=https://github.com/linux-surface/iptsd
+StopWhenUnneeded=no
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/iptsd /%I
+Restart=always
+RestartSec=2
