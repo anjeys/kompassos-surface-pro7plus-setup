@@ -45,6 +45,8 @@ done
 "$RP" -n ro.lineage.releasetype "RELEASE"
 "$RP" -n ro.modversion "S918BXXU3AWGJ"
 "$RP" -n ro.lineagelegal.url ""
+"$RP" -n debug.sf.latch_unsignaled "0"
+"$RP" -n debug.sf.disable_backpressure "0"
 
 # 4. Разрешение 1140x760 @ 140 dpi — точное совпадение 1:1 с логической сеткой KDE Plasma при Scale 2.4 (2736/2.4 x 1824/2.4)
 /system/bin/wm size 1140x760

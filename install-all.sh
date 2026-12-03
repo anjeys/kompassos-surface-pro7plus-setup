@@ -102,5 +102,7 @@ if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     echo "persist.waydroid.cursor_on_subsurface = false" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo sed -i '/^persist\.waydroid\.cursor_force_shm/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.cursor_force_shm = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo sed -i '/^persist\.waydroid\.no_background_subsurface/d' /var/lib/waydroid/waydroid.cfg
+    echo "persist.waydroid.no_background_subsurface = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi
