@@ -1,10 +1,9 @@
 [PlasmaViews][Panel 2]
 floating=1
-panelVisibility=2
 shell=org.kde.plasma.desktop
-
+panelVisibility=1
 [PlasmaViews][Panel 2]
-panelVisibility=2
+panelVisibility=1
 [Defaults]
 thickness=46
 
