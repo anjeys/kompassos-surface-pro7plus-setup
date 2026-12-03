@@ -47,7 +47,6 @@ if test -f /var/lib/waydroid/waydroid.cfg; then
   for kv in \
     "ro.hardware.gralloc = minigbm_gbm_mesa" \
     "persist.waydroid.multi_windows = false" \
-    "qemu.hw.mainkeys = 1" \
     "ro.product.brand = samsung" \
     "ro.product.manufacturer = samsung" \
     "ro.product.model = SM-S918B" \
