@@ -100,5 +100,7 @@ pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
 if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     sudo sed -i '/^persist\.waydroid\.cursor_on_subsurface/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.cursor_on_subsurface = false" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo sed -i '/^persist\.waydroid\.cursor_force_shm/d' /var/lib/waydroid/waydroid.cfg
+    echo "persist.waydroid.cursor_force_shm = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi
