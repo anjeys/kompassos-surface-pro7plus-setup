@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
-if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
-  nohup waydroid session start >~/waydroid-session.log 2>&1 &
-  for i in $(seq 1 25); do
-    [ "$(sudo waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
-    sleep 2
-  done
-fi
-nohup waydroid show-full-ui >~/waydroid-ui.log 2>&1 &
-
-# Гарантируем, что поток Waydroid не замьючен в WirePlumber / PipeWire
+# Снимаем возможный залипший mute=true для Waydroid в базе WirePlumber
 if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
     sed -i 's/\(Waydroid.*mute=\)true/\1false/g' "$HOME/.local/state/wireplumber/restore-stream" 2>/dev/null || true
 fi
-for idx in $(pactl list short sink-inputs 2>/dev/null | awk '{print $1}'); do
-    pactl set-sink-input-mute "$idx" 0 2>/dev/null || true
-done
+pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
+
+if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
+    nohup waydroid session start >~/waydroid-session.log 2>&1 &
+    for i in $(seq 1 25); do
+        if test "$(sudo waydroid shell -- getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1"; then
+            break
+        fi
+        sleep 2
+    done
+    sleep 2
+fi
+
+# Гарантируем права 755 на /run/xdg/pulse и /run/user/1000 и перезапускаем только audio.service
+sudo waydroid shell -- sh -c '
+    mkdir -p /run/user/1000
+    ln -sfn /run/xdg/pulse /run/user/1000/pulse
+    chmod 755 /run /run/xdg /run/xdg/pulse /run/user /run/user/1000 2>/dev/null || true
+    chmod 666 /run/xdg/pulse/native 2>/dev/null || true
+    setprop waydroid.pulse_runtime_path /run/xdg/pulse
+    kill -9 $(pidof android.hardware.audio.service) 2>/dev/null || true
+' >/dev/null 2>&1 || true
+
+nohup waydroid show-full-ui >~/waydroid-ui.log 2>&1 &
+
+# Фоном снимаем Mute в pactl, когда открывается поток
+(
+    for s in 1 2 3 4 5; do
+        sleep 2
+        for idx in $(pactl list short sink-inputs 2>/dev/null | awk '{print $1}'); do
+            pactl set-sink-input-mute "$idx" 0 2>/dev/null || true
+            pactl set-sink-input-volume "$idx" 100% 2>/dev/null || true
+        done
+    done
+) >/dev/null 2>&1 &

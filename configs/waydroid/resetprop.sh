@@ -53,10 +53,13 @@ done
 # 5. Фикс звука (Issue #2333): ждём монтирования сокета /run/xdg/pulse/native сессией Waydroid
 mkdir -p /run/user/1000
 ln -sfn /run/xdg/pulse /run/user/1000/pulse
+chmod 755 /run /run/xdg /run/user /run/user/1000 2>/dev/null || true
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     if [ -e /run/xdg/pulse/native ]; then
+        chmod 755 /run/xdg/pulse 2>/dev/null || true
+        chmod 666 /run/xdg/pulse/native 2>/dev/null || true
         setprop waydroid.pulse_runtime_path /run/xdg/pulse
-        kill -9 $(pidof android.hardware.audio.service) $(pidof audioserver) 2>/dev/null || true
+        kill -9 $(pidof android.hardware.audio.service) 2>/dev/null || true
         break
     fi
     sleep 1
