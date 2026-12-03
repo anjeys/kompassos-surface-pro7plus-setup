@@ -92,3 +92,13 @@ if [ -f "$REPO_DIR/configs/waydroid/wayland_touch.idc" ]; then
     sudo cp "$REPO_DIR/configs/waydroid/wayland_touch.idc" /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
     sudo chmod 644 /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
 fi
+
+# Фикс обрыва звука Waydroid в PipeWire 1.6+ (Issue #1683: min-quantum = 512) и полосочек курсора
+mkdir -p "$HOME/.config/pipewire/pipewire.conf.d"
+cp "$REPO_DIR/configs/pipewire/99-waydroid-quantum.conf" "$HOME/.config/pipewire/pipewire.conf.d/99-waydroid-quantum.conf"
+pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
+if [ -f /var/lib/waydroid/waydroid.cfg ]; then
+    sudo sed -i '/^persist\.waydroid\.cursor_on_subsurface/d' /var/lib/waydroid/waydroid.cfg
+    echo "persist.waydroid.cursor_on_subsurface = false" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo waydroid upgrade -o >/dev/null 2>&1 || true
+fi
