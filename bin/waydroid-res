@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-MODE="${1:-hd}"
+MODE="${1:-native24}"
 case "$MODE" in
   ultra|912)
     W=912;  H=608;  D=120
     DESC="ULTRA FPS (912x608 @ 120 dpi — скейлинг 1:3, макс FPS)"
+    ;;
+  native24|1140|default)
+    W=1140; H=760;  D=140
+    DESC="NATIVE SCALE 2.4 (1140x760 @ 140 dpi — 1:1 с сеткой KDE Plasma Scale 2.4 без полос + высокий FPS)"
     ;;
   balanced|1200)
     W=1200; H=800;  D=150
@@ -11,14 +15,14 @@ case "$MODE" in
     ;;
   hd|1368|optimal)
     W=1368; H=912;  D=160
-    DESC="OPTIMAL HD (1368x912 @ 160 dpi — точный скейлинг 1:2 матрицы 2736x1824 + аккуратные иконки)"
+    DESC="OPTIMAL HD (1368x912 @ 160 dpi — скейлинг 1:2 матрицы 2736x1824)"
     ;;
   qhd|1824)
     W=1824; H=1216; D=210
-    DESC="QHD+ (1824x1216 @ 210 dpi — высокая чёткость 2:3)"
+    DESC="QHD+ (1824x1216 @ 210 dpi — высокая чёткость 3:2)"
     ;;
   *)
-    echo "Использование: waydroid-res [ultra | balanced | hd | qhd]"
+    echo "Использование: waydroid-res [ultra | native24 | balanced | hd | qhd]"
     exit 1
     ;;
 esac

@@ -80,3 +80,15 @@ fi
 if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
     sed -i 's/\(Waydroid.*mute=\)true/\1false/g' "$HOME/.local/state/wireplumber/restore-stream" 2>/dev/null || true
 fi
+
+# Установка калибровки тачскрина Surface Pro 7+ (045E:0C1A) для iptsd и Waydroid
+if [ -f "$REPO_DIR/configs/iptsd/iptsd.conf" ]; then
+    sudo cp "$REPO_DIR/configs/iptsd/iptsd.conf" /etc/iptsd.conf
+    sudo chmod 644 /etc/iptsd.conf
+    sudo systemctl restart "iptsd@*.service" 2>/dev/null || true
+fi
+if [ -f "$REPO_DIR/configs/waydroid/waydroid-touch.idc" ]; then
+    sudo mkdir -p /var/lib/waydroid/overlay/system/usr/idc
+    sudo cp "$REPO_DIR/configs/waydroid/waydroid-touch.idc" /var/lib/waydroid/overlay/system/usr/idc/waydroid-touch.idc
+    sudo chmod 644 /var/lib/waydroid/overlay/system/usr/idc/waydroid-touch.idc
+fi

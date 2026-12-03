@@ -2,14 +2,17 @@
 RP=/system/etc/resetprop
 FP="samsung/dm3qxxx/dm3q:13/TP1A.220624.014/S918BXXU3AWGJ:user/release-keys"
 
-# 1. Полный спуф всех 7 разделов под Samsung Galaxy S23 Ultra (SM-S918B)
-for p in "" "system." "vendor." "odm." "product." "system_ext." "vendor_dlkm."; do
+# 1. Полный спуф всех разделов под Samsung Galaxy S23 Ultra (SM-S918B)
+for p in "" "system." "vendor." "odm." "product." "system_ext." "vendor_dlkm." "bootimage."; do
     "$RP" -n "ro.product.${p}brand" "samsung"
     "$RP" -n "ro.product.${p}manufacturer" "samsung"
     "$RP" -n "ro.product.${p}model" "SM-S918B"
     "$RP" -n "ro.product.${p}device" "dm3q"
     "$RP" -n "ro.product.${p}name" "dm3qxxx"
     "$RP" -n "ro.${p}build.fingerprint" "$FP"
+    "$RP" -n "ro.${p}build.id" "TP1A.220624.014"
+    "$RP" -n "ro.${p}build.display.id" "TP1A.220624.014.S918BXXU3AWGJ"
+    "$RP" -n "ro.${p}build.version.incremental" "S918BXXU3AWGJ"
     "$RP" -n "ro.${p}build.tags" "release-keys"
     "$RP" -n "ro.${p}build.type" "user"
 done
@@ -19,31 +22,30 @@ done
 "$RP" -n ro.build.display.id "TP1A.220624.014.S918BXXU3AWGJ"
 "$RP" -n ro.build.flavor "dm3qxxx-user"
 "$RP" -n ro.build.product "dm3q"
-"$RP" -n ro.build.characteristics "nosdcard"
+"$RP" -n ro.build.device "dm3q"
+"$RP" -n ro.build.host "SWDD6516"
+"$RP" -n ro.build.user "dpi"
+"$RP" -n ro.build.id "TP1A.220624.014"
+"$RP" -n ro.build.version.incremental "S918BXXU3AWGJ"
+"$RP" -n ro.build.tags "release-keys"
+"$RP" -n ro.build.type "user"
 "$RP" -n ro.soc.manufacturer "Qualcomm"
 "$RP" -n ro.soc.model "SM8550-AC"
 "$RP" -n ro.hardware.chipname "SM8550"
 
-# 3. Удаляем следы LineageOS правильным ключом -d
-for prop in \
-    ro.lineage.build.version \
-    ro.lineage.build.version.plat.rev \
-    ro.lineage.build.version.plat.sdk \
-    ro.lineage.device \
-    ro.lineage.display.version \
-    ro.lineage.releasetype \
-    ro.lineage.version \
-    ro.lineagelegal.url \
-    ro.modversion; do
-    "$RP" -d "$prop" >/dev/null 2>&1 || true
-done
+# 3. Затираем свойства LineageOS
+"$RP" -n ro.lineage.device "dm3q"
+"$RP" -n ro.lineage.display.version "TP1A.220624.014.S918BXXU3AWGJ"
+"$RP" -n ro.lineage.version "13"
+"$RP" -n ro.lineage.releasetype "RELEASE"
+"$RP" -n ro.modversion "S918BXXU3AWGJ"
+"$RP" -n ro.lineagelegal.url ""
 
-# 4. Разрешение 3:2 (1368x912 @ 160 dpi)
-/system/bin/wm size 1368x912
-/system/bin/wm density 160
+# 4. Разрешение 1140x760 @ 140 dpi — точное совпадение 1:1 с логической сеткой KDE Plasma при Scale 2.4 (2736/2.4 x 1824/2.4)
+/system/bin/wm size 1140x760
+/system/bin/wm density 140
 
-# Фикс звука (Issue #2333): ждём монтирования сокета /run/xdg/pulse/native сессией Waydroid,
-# создаём фоллбэк-симлинк /run/user/1000/pulse -> /run/xdg/pulse и перезапускаем audio HAL
+# 5. Фикс звука (Issue #2333): ждём монтирования сокета /run/xdg/pulse/native сессией Waydroid
 mkdir -p /run/user/1000
 ln -sfn /run/xdg/pulse /run/user/1000/pulse
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
