@@ -1,24 +1,32 @@
 #!/usr/bin/env bash
+# Полная автоустановка всех настроек KompassOS Surface Pro 7+ и Waydroid
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 sudo -v
 
-echo "[1/7] Настройка локального RTC для Dual Boot с Windows 11..."
+echo "[1/8] Настройка локального времени RTC для Dual Boot с Windows 11..."
 sudo timedatectl set-local-rtc 1 --adjust-system-clock
 
-echo "[2/7] Установка конфигов ZRAM (16 ГБ zstd) и sysctl..."
+echo "[2/8] Установка меню GRUB для Dual Boot (/boot/grub2/custom.cfg)..."
+if test -f "$DIR/configs/grub/custom.cfg"; then
+  sudo cp "$DIR/configs/grub/custom.cfg" /boot/grub2/custom.cfg
+fi
+
+echo "[3/8] Установка конфигов ZRAM (15.4 ГБ zstd) и sysctl..."
 sudo cp "$DIR/configs/systemd/zram-generator.conf" /etc/systemd/zram-generator.conf
 sudo cp "$DIR/configs/sysctl/99-zram-tuning.conf" /etc/sysctl.d/99-zram-tuning.conf
 sudo sysctl --system >/dev/null
 
-echo "[3/7] Отключение input-remapper (причина падений KWin)..."
+echo "[4/8] Отключение input-remapper и восстановление настроек экрана/панели KDE Plasma..."
 sudo systemctl disable --now input-remapper.service 2>/dev/null || true
 mkdir -p ~/.config/autostart
 cp "$DIR/configs/kde/input-remapper-autoload.desktop" ~/.config/autostart/ 2>/dev/null || true
-kscreen-doctor output.eDP-1.mode.1 output.eDP-1.scale.2.4 2>/dev/null || true
+cp "$DIR/configs/kde/kwinrulesrc" ~/.config/kwinrulesrc 2>/dev/null || true
+cp "$DIR/configs/kde/kwinoutputconfig.json" ~/.config/kwinoutputconfig.json 2>/dev/null || true
 cp "$DIR/configs/kde/plasmashellrc" ~/.config/plasmashellrc 2>/dev/null || true
+kscreen-doctor output.eDP-1.mode.1 output.eDP-1.scale.2.4 2>/dev/null || true
 
-echo "[4/7] Настройка мультитача Surface Pro 7+ (iptsd + скрытие дубля ithc)..."
+echo "[5/8] Настройка мультитача Surface Pro 7+ (iptsd keep-running + скрытие сырого дубля ithc)..."
 sudo mkdir -p /etc/systemd/system/iptsd@.service.d
 sudo cp "$DIR/configs/systemd/10-keep-running.conf" /etc/systemd/system/iptsd@.service.d/10-keep-running.conf
 sudo cp "$DIR/configs/udev/99-hide-raw-ithc-touch.rules" /etc/udev/rules.d/99-hide-raw-ithc-touch.rules
@@ -26,7 +34,7 @@ sudo systemctl daemon-reload
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=input --action=change
 
-echo "[5/7] Установка оверлеев Waydroid (GPU-спуф Mesa 26 + resetprop SM-S918B + экран 3:2)..."
+echo "[6/8] Установка оверлеев Waydroid (GPU-спуф Mesa 26 + полный анти-эмулятор resetprop SM-S918B + экран 3:2)..."
 sudo mkdir -p /var/lib/waydroid/overlay/system/etc/init
 sudo cp "$DIR/configs/waydroid/mesa_spoof.rc" /var/lib/waydroid/overlay/system/etc/init/mesa_spoof.rc
 sudo cp "$DIR/configs/waydroid/resetprop.rc" /var/lib/waydroid/overlay/system/etc/init/resetprop.rc
@@ -34,7 +42,7 @@ sudo cp "$DIR/configs/waydroid/resetprop.sh" /var/lib/waydroid/overlay/system/et
 sudo chmod 644 /var/lib/waydroid/overlay/system/etc/init/*.rc
 sudo chmod 755 /var/lib/waydroid/overlay/system/etc/resetprop.sh
 
-if [ -f /var/lib/waydroid/waydroid.cfg ]; then
+if test -f /var/lib/waydroid/waydroid.cfg; then
   sudo sed -i 's/^suspend_action = freeze/suspend_action = none/' /var/lib/waydroid/waydroid.cfg
   for kv in \
     "ro.hardware.gralloc = minigbm_gbm_mesa" \
@@ -52,9 +60,9 @@ if [ -f /var/lib/waydroid/waydroid.cfg ]; then
   sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi
 
-echo "[6/7] Установка утилит waydroid-res, waydroid-dpi, waydroid-play в ~/.local/bin..."
+echo "[7/8] Установка утилит waydroid-res, waydroid-dpi, waydroid-play в ~/.local/bin..."
 mkdir -p ~/.local/bin
 cp "$DIR/bin/"* ~/.local/bin/
 chmod +x ~/.local/bin/waydroid-*
 
-echo "[7/7] Готово! Все настройки применены."
+echo "[8/8] Все настройки успешно установлены!"

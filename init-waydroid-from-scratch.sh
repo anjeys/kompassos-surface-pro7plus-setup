@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Полная инициализация Waydroid + GAPPS + libndk 0.2.3 + Widevine с нуля (запускать перед install-all.sh на чистой ОС)
+# Полная инициализация Waydroid + GAPPS + libndk 0.2.3 + Widevine с нуля (запускать на чистой ОС)
 set -e
+REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 sudo -v
 
 echo "[1/3] Инициализация образов Waydroid (LineageOS 20 / Android 13 GAPPS)..."
@@ -21,5 +22,4 @@ sudo venv/bin/python3 main.py install libndk
 sudo venv/bin/python3 main.py install widevine
 
 echo "[3/3] Применение всех наших кастомных настроек Surface Pro 7+..."
-cd "$(dirname "$0")"
-./install-all.sh
+"$REPO_DIR/install-all.sh"
