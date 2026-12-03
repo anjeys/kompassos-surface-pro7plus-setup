@@ -19,5 +19,5 @@ done
 "$RP" -n ro.build.characteristics "nosdcard"
 "$RP" -n qemu.hw.mainkeys "1"
 
-/system/bin/wm size 1368x912
+/system/bin/wm size 1368x862
 /system/bin/wm density 180

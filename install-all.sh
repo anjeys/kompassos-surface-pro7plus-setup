@@ -15,7 +15,6 @@ echo "[3/7] Отключение input-remapper (причина падений K
 sudo systemctl disable --now input-remapper.service 2>/dev/null || true
 mkdir -p ~/.config/autostart
 cp "$DIR/configs/kde/input-remapper-autoload.desktop" ~/.config/autostart/ 2>/dev/null || true
-cp "$DIR/configs/kde/kwinrulesrc" ~/.config/kwinrulesrc 2>/dev/null || true
 
 echo "[4/7] Настройка мультитача Surface Pro 7+ (iptsd + скрытие дубля ithc)..."
 sudo mkdir -p /etc/systemd/system/iptsd@.service.d
