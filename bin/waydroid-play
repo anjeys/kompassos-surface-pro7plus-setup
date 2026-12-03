@@ -7,3 +7,11 @@ if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
   done
 fi
 nohup waydroid show-full-ui >~/waydroid-ui.log 2>&1 &
+
+# Гарантируем, что поток Waydroid не замьючен в WirePlumber / PipeWire
+if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
+    sed -i 's/\(Waydroid.*mute=\)true/\1false/g' "$HOME/.local/state/wireplumber/restore-stream" 2>/dev/null || true
+fi
+for idx in $(pactl list short sink-inputs 2>/dev/null | awk '{print $1}'); do
+    pactl set-sink-input-mute "$idx" 0 2>/dev/null || true
+done

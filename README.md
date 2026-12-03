@@ -43,3 +43,12 @@
 
 - **Причина бага:** В 64-битной библиотеке `split_config.x86_64.apk!libaida_cpuid.so` (STORED по смещению `0x4000`) функция `Java_com_finalwire_aidaengine_SysInfo_getCpuidReg` (`0x07d0`) сохраняет 64-битный указатель `JNIEnv *env` в регистр `rbx` (`mov rbx, rdi`). Вокруг инструкции `cpuid` по смещению `0x0813` (`0x4813` в APK) использована 32-битная вставка `89 df 0f a2 89 de 89 fb` (`mov edi, ebx; cpuid; mov esi, ebx; mov ebx, edi`), которая обнуляет старшие 32 бита регистра `rbx` и приводит к `SIGSEGV` на `0x083d` (`+109`) при вызове `(*env)->SetIntArrayRegion`.
 - **Решение (`bin/waydroid-fix-aida64`):** 8-байтный бинарный патч по смещению `0x4813` заменяет `89 df 0f a2 89 de 89 fb` на `53 0f a2 89 de 5b 90 90` (`push rbx; cpuid; mov esi, ebx; pop rbx; nop; nop`), сохраняя полный 64-битный указатель `JNIEnv*` на стеке.
+
+## Фикс звука в Waydroid (LineageOS 20 / PipeWire 1.6.11, Issue #2333 + WirePlumber Mute)
+
+- **Причина 1 (перезапись `PULSE_RUNTIME_PATH` внутри `audio.primary.waydroid.so`):** Дизассемблирование `adev_open()` (`0x2948..0x2974` в `/vendor/lib/hw/audio.primary.waydroid.so`) показало, что при старте `android.hardware.audio.service` вызывается `property_get("waydroid.pulse_runtime_path", buf, "/run/user/1000/pulse")` и `setenv("PULSE_RUNTIME_PATH", buf, 1)` с флагом принудительной перезаписи (`overwrite=1`). Поскольку сервис `vendor.audio-hal` (`class hal`) стартует на раннем этапе загрузки контейнера до того, как `waydroid session start` смонтирует `/run/xdg/pulse/native` и выставит свойство `waydroid.pulse_runtime_path`, переменная `PULSE_RUNTIME_PATH` затиралась несуществующим путём `/run/user/1000/pulse`.
+- **Причина 2 (сохранённый `mute=true` в WirePlumber):** В `~/.local/state/wireplumber/restore-stream` для профиля `sink-input-by-application-name:Waydroid` сохранялся флаг `mute=true` (`Звук выключен: да`), из-за чего даже при активном потоке `ALC274 Analog:playback` звук в динамиках отсутствовал.
+- **Решение:**
+  1. В `/var/lib/waydroid/waydroid.cfg` прописано `waydroid.pulse_runtime_path = /run/xdg/pulse` (применяется через `waydroid upgrade -o`).
+  2. В `configs/waydroid/resetprop.sh` создаётся симлинк `/run/user/1000/pulse -> /run/xdg/pulse`, ожидается появление сокета `/run/xdg/pulse/native` и перезапускаются `android.hardware.audio.service` и `audioserver`.
+  3. В `bin/waydroid-play` и `install-all.sh` сбрасывается `mute=false` в `~/.local/state/wireplumber/restore-stream` и снимается Mute со входа PipeWire (`pactl set-sink-input-mute`).

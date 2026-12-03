@@ -70,3 +70,13 @@ echo "[8/8] Все настройки успешно установлены!"
 if [ -x "$HOME/.local/bin/waydroid-fix-aida64" ]; then
     "$HOME/.local/bin/waydroid-fix-aida64" || true
 fi
+
+# Фикс звука Waydroid (Issue #2333 + снятие Mute в WirePlumber)
+if [ -f /var/lib/waydroid/waydroid.cfg ]; then
+    sudo sed -i '/^waydroid\.pulse_runtime_path/d' /var/lib/waydroid/waydroid.cfg
+    echo "waydroid.pulse_runtime_path = /run/xdg/pulse" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo waydroid upgrade -o >/dev/null 2>&1 || true
+fi
+if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
+    sed -i 's/\(Waydroid.*mute=\)true/\1false/g' "$HOME/.local/state/wireplumber/restore-stream" 2>/dev/null || true
+fi

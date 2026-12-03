@@ -41,3 +41,16 @@ done
 # 4. Разрешение 3:2 (1368x912 @ 160 dpi)
 /system/bin/wm size 1368x912
 /system/bin/wm density 160
+
+# Фикс звука (Issue #2333): ждём монтирования сокета /run/xdg/pulse/native сессией Waydroid,
+# создаём фоллбэк-симлинк /run/user/1000/pulse -> /run/xdg/pulse и перезапускаем audio HAL
+mkdir -p /run/user/1000
+ln -sfn /run/xdg/pulse /run/user/1000/pulse
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    if [ -e /run/xdg/pulse/native ]; then
+        setprop waydroid.pulse_runtime_path /run/xdg/pulse
+        kill -9 $(pidof android.hardware.audio.service) $(pidof audioserver) 2>/dev/null || true
+        break
+    fi
+    sleep 1
+done
