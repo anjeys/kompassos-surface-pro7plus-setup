@@ -37,6 +37,20 @@ done
 "$RP" -n ro.boot.bootloader "S918BXXU3AWGJ"
 "$RP" -n ro.boot.hardware "qcom"
 "$RP" -n ro.build.characteristics "nosdcard"
+# Скрытие флагов эмулятора (QEMU), Root, ADB и статус заблокированного загрузчика (Verified Boot)
+"$RP" -n ro.kernel.qemu "0"
+"$RP" -n ro.boot.qemu "0"
+"$RP" -n ro.boot.verifiedbootstate "green"
+"$RP" -n ro.boot.flash.locked "1"
+"$RP" -n ro.boot.vbmeta.device_state "locked"
+"$RP" -n ro.boot.veritymode "enforcing"
+"$RP" -n ro.boot.selinux "enforcing"
+"$RP" -n ro.build.selinux "1"
+"$RP" -n ro.secure "1"
+"$RP" -n ro.debuggable "0"
+"$RP" -n ro.adb.secure "1"
+"$RP" -n persist.sys.usb.config "none"
+"$RP" -n persist.service.adb.enable "0"
 
 # 3. Затираем свойства LineageOS
 "$RP" -n ro.lineage.device "dm3q"

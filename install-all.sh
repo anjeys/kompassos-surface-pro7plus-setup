@@ -104,5 +104,8 @@ if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     echo "persist.waydroid.cursor_force_shm = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo sed -i '/^persist\.waydroid\.no_background_subsurface/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.no_background_subsurface = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo sed -i '/^persist\.waydroid\.fake_wifi/d; /^ro\.surface_flinger\.max_frame_buffer_acquired_buffers/d' /var/lib/waydroid/waydroid.cfg
+    echo "persist.waydroid.fake_wifi = *" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    echo "ro.surface_flinger.max_frame_buffer_acquired_buffers = 3" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi
