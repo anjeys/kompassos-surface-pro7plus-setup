@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Безопасный выход из Waydroid (НЕ закрывать окно крестиком — краш hwcomposer)
 waydroid session stop
+sudo systemctl restart waydroid-container
 pw-metadata -n settings 0 clock.force-quantum 0 >/dev/null 2>&1 || true
 waydroid-power balanced || true
 echo "[OK] Waydroid остановлен, профиль питания возвращён"
