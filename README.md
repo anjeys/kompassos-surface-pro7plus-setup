@@ -3,6 +3,41 @@
 **Железо:** i7-1165G7, Iris Xe (полный dual-controller LPDDR4x-4267, 16 ГБ), экран 2736x1824 3:2.
 **ОС:** Dual Boot Windows 11 + Aurora (Fedora 45, ядро linux-surface), Waydroid 1.6.3 (LineageOS 20 / Android 13 GAPPS + libndk).
 
+## Повседневное использование
+
+### Запуск
+    waydroid-play
+Дождитесь уведомления **«Система Android готова»** и только потом открывайте Genshin (иначе игра вылетит при смене разрешения).
+
+### Остановка
+    waydroid-stop
+Единственный правильный выход: сессия останавливается, контейнер перезапускается (следующий запуск всегда чистый), буфер PipeWire и профиль питания возвращаются. Крестик и Alt+F4 отключены специально.
+
+### Если что-то пошло не так
+Android завис, окно «Система повреждена», пропал интернет, уведомление о сбое:
+    waydroid-stop
+    waydroid-play
+
+### Дополнительные команды
+| Команда | Что делает |
+|---|---|
+| `waydroid-res native24` / `hd` / `ultra` / `balanced` / `qhd` | разрешение Android (по умолчанию `native24` = 1140x760) |
+| `waydroid-dpi 140 185` | DPI интерфейса и размер джойстиков в играх |
+| `waydroid-power performance` / `balanced` | ручное переключение профиля питания (tuned-ppd) |
+| `surface-touch-calibrate` | калибровка тачскрина (iptsd-calibrate) |
+| `waydroid-fix-aida64` | патч AIDA64 после её обновления |
+
+### Установка с нуля
+    git clone https://github.com/anjeys/kompassos-surface-pro7plus-setup.git ~/kompassos-surface-pro7plus-setup
+    cd ~/kompassos-surface-pro7plus-setup
+    ./init-waydroid-from-scratch.sh
+
+### Что запомнить
+- Первые ~10 секунд после входа в систему не трогайте мышь/тачпад (баг KWin 6.8.3).
+- Камеры заработают после обновления ядра linux-surface (патчи PR #2252).
+- Синие «листья/цветы» на кустах в Genshin — мелкий артефакт рендера с подменой Adreno; без подмены пропадают текстуры, поэтому она оставлена. Можно понизить «Визуальные эффекты» / сменить сглаживание.
+- Игры с жёстким античитом (PUBG, Free Fire, CoD и т.п.) — в Windows (нативные версии / Gameloop).
+
 ## Установка
     git clone <REPO_URL> ~/kompassos-surface-pro7plus-setup
     cd ~/kompassos-surface-pro7plus-setup && ./install-all.sh
