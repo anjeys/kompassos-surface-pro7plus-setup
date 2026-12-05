@@ -43,13 +43,6 @@ Android завис, окно «Система повреждена», пропа
     cd ~/kompassos-surface-pro7plus-setup && ./install-all.sh
 С нуля (вместе с init Waydroid + libndk + widevine): `./init-waydroid-from-scratch.sh`
 
-## Команды
-- `waydroid-play` — запуск (сам перезапускает контейнер, если Android был мягко перезапущен; профиль питания performance).
-- `waydroid-stop` — **единственный правильный выход**. Окно Waydroid не закрывается крестиком (правило KWin `closeable=false`), потому что закрытие вызывает краш hwcomposer (баг гонки в `xdg_toplevel_handle_close`, фикс — PR waydroid/android_hardware_waydroid#93).
-- `waydroid-res [ultra|native24|balanced|hd|qhd]` — разрешение 3:2 (по умолчанию 1140x760 = сетка KDE при Scale 2.4).
-- `waydroid-dpi [DPI] [JOY_DPI]` — DPI системы (140) и ro.sf.lcd_density для размера джойстиков (185).
-- `waydroid-fix-aida64` — патч краша AIDA64 (см. ниже).
-
 ## Что входит
 1. **GRUB / Dual Boot** — `configs/grub/custom.cfg` (gfxmode 640x480, chainload Windows), RTC local time.
 2. **ZRAM** — zstd на весь объём RAM, `vm.swappiness=180`.
@@ -61,8 +54,9 @@ Android завис, окно «Система повреждена», пропа
    - `waydroid.cfg [properties]` — gralloc minigbm_gbm_mesa, fake_wifi=*, курсор shm, no_background_subsurface, sf latch/backpressure.
 
 ## Известные проблемы
+- **Закрытие окна Waydroid** (крестик/Alt+F4) роняет hwcomposer → surfaceflinger (гонка в `xdg_toplevel_handle_close`, фикс — PR waydroid/android_hardware_waydroid#93). Поэтому окно сделано незакрываемым (правило KWin `closeable=false`), выход — только `waydroid-stop`.
 - **KWin 6.8.3** падает в `InputRedirection::syncTabletWithMouse`, если двигать мышь/тачпад в первые ~10 с после входа (KDE bug 529060). Это НЕ input-remapper. Обход: не трогать указатель несколько секунд после логина; лечится обновлением KWin.
-- **После мягкого перезапуска Android** (`sys.system_server.start_count > 1`) ломаются netd/DNS и появляется «Система повреждена» (`Vendor interface is incompatible`). Лечится только полным перезапуском контейнера — `waydroid-play` делает это сам.
+- **После мягкого перезапуска Android** (`sys.system_server.start_count > 1`) ломаются netd/DNS и появляется «Система повреждена» (`Vendor interface is incompatible`). Лечится полным перезапуском контейнера: `waydroid-stop`, затем `waydroid-play`.
 - **Камера** не работает: IPU6 Surface Pro 7+ требует патчей ядра (linux-surface PR #2252) и libcamera; Waydroid умеет только простые V4L2-камеры.
 - **Античиты** (PUBG и т.п.) определяют Waydroid не по ro.*-свойствам. Подмена нужна только для совместимости в Play Store.
 
