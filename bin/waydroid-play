@@ -4,7 +4,7 @@ if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
     sed -i 's/\(Waydroid.*mute=\)true/\1false/g' "$HOME/.local/state/wireplumber/restore-stream" 2>/dev/null || true
 fi
 pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
-powerprofilesctl set performance 2>/dev/null || true
+waydroid-power performance || true
 
 # Если Android уже перезапускался «мягко» (после падения) — сеть/DNS и проверка сборки сломаны. Перезапускаем контейнер целиком.
 if waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then

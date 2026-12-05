@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 # Безопасный выход из Waydroid (НЕ закрывать окно крестиком — краш hwcomposer)
 waydroid session stop
-powerprofilesctl set balanced 2>/dev/null || true
-echo "[OK] Waydroid остановлен, профиль питания: balanced"
+waydroid-power balanced || true
+echo "[OK] Waydroid остановлен, профиль питания возвращён"

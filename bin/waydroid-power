@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Переключение профиля питания (tuned-ppd / power-profiles-daemon через D-Bus)
+P="${1:-balanced}"
+for svc in org.freedesktop.UPower.PowerProfiles:/org/freedesktop/UPower/PowerProfiles net.hadess.PowerProfiles:/net/hadess/PowerProfiles; do
+  name=${svc%%:*}; path=${svc#*:}
+  if busctl --system set-property "$name" "$path" "$name" ActiveProfile s "$P" 2>/dev/null; then
+    echo "[power] профиль: $P"; exit 0
+  fi
+done
+case "$P" in performance) T=throughput-performance;; power-saver) T=powersave;; *) T=balanced;; esac
+sudo -n tuned-adm profile "$T" 2>/dev/null && echo "[power] tuned: $T" || echo "[power] не удалось переключить"
