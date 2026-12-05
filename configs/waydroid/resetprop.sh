@@ -46,11 +46,6 @@ done
 "$RP" -n ro.boot.veritymode "enforcing"
 "$RP" -n ro.boot.selinux "enforcing"
 "$RP" -n ro.build.selinux "1"
-"$RP" -n ro.secure "1"
-"$RP" -n ro.debuggable "0"
-"$RP" -n ro.adb.secure "1"
-"$RP" -n persist.sys.usb.config "none"
-"$RP" -n persist.service.adb.enable "0"
 
 # 3. Затираем свойства LineageOS
 "$RP" -n ro.lineage.device "dm3q"

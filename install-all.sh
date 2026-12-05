@@ -82,20 +82,20 @@ if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
 fi
 
 # Установка калибровки тачскрина Surface Pro 7+ (045E:0C1A) для iptsd и Waydroid
-if [ -f "$REPO_DIR/configs/iptsd/iptsd.conf" ]; then
-    sudo cp "$REPO_DIR/configs/iptsd/iptsd.conf" /etc/iptsd.conf
+if [ -f "$DIR/configs/iptsd/iptsd.conf" ]; then
+    sudo cp "$DIR/configs/iptsd/iptsd.conf" /etc/iptsd.conf
     sudo chmod 644 /etc/iptsd.conf
     sudo systemctl restart "iptsd@*.service" 2>/dev/null || true
 fi
-if [ -f "$REPO_DIR/configs/waydroid/wayland_touch.idc" ]; then
+if [ -f "$DIR/configs/waydroid/wayland_touch.idc" ]; then
     sudo mkdir -p /var/lib/waydroid/overlay/system/usr/idc
-    sudo cp "$REPO_DIR/configs/waydroid/wayland_touch.idc" /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
+    sudo cp "$DIR/configs/waydroid/wayland_touch.idc" /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
     sudo chmod 644 /var/lib/waydroid/overlay/system/usr/idc/wayland_touch.idc
 fi
 
 # Фикс обрыва звука Waydroid в PipeWire 1.6+ (Issue #1683: min-quantum = 512) и полосочек курсора
 mkdir -p "$HOME/.config/pipewire/pipewire.conf.d"
-cp "$REPO_DIR/configs/pipewire/99-waydroid-quantum.conf" "$HOME/.config/pipewire/pipewire.conf.d/99-waydroid-quantum.conf"
+cp "$DIR/configs/pipewire/99-waydroid-quantum.conf" "$HOME/.config/pipewire/pipewire.conf.d/99-waydroid-quantum.conf"
 pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
 if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     sudo sed -i '/^persist\.waydroid\.cursor_on_subsurface/d' /var/lib/waydroid/waydroid.cfg
@@ -104,8 +104,6 @@ if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     echo "persist.waydroid.cursor_force_shm = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo sed -i '/^persist\.waydroid\.no_background_subsurface/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.no_background_subsurface = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
-    sudo sed -i '/^persist\.waydroid\.fake_wifi/d; /^ro\.surface_flinger\.max_frame_buffer_acquired_buffers/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.fake_wifi = *" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
-    echo "ro.surface_flinger.max_frame_buffer_acquired_buffers = 3" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi

@@ -5,6 +5,17 @@ if [ -f "$HOME/.local/state/wireplumber/restore-stream" ]; then
 fi
 pw-metadata -n settings 0 clock.force-quantum 512 >/dev/null 2>&1 || true
 
+# Если Android уже перезапускался «мягко» (после падения) — сеть/DNS и проверка сборки сломаны. Перезапускаем контейнер целиком.
+if waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
+    SSC="$(sudo waydroid shell -- getprop sys.system_server.start_count 2>/dev/null | tr -d '\r')"
+    if [ -n "$SSC" ] && [ "$SSC" != "1" ]; then
+        echo "[!] Обнаружен мягкий перезапуск Android (start_count=$SSC) — полный перезапуск контейнера"
+        waydroid session stop || true
+        sudo systemctl restart waydroid-container
+        sleep 3
+    fi
+fi
+
 if ! waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
     nohup waydroid session start >~/waydroid-session.log 2>&1 &
     for i in $(seq 1 25); do
