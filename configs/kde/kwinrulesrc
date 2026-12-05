@@ -1,5 +1,5 @@
 [General]
-Order=chrome-fix,chrome-dev,steam-flathub-fix,waydroid-fullscreen
+Order=waydroid-fullscreen
 
 [waydroid-fullscreen]
 Description=Waydroid Fullscreen 3:2 No Panel
