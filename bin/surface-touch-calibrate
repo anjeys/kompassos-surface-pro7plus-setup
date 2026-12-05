@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Официальная калибровка iptsd: касайтесь экрана подушечками пальцев ~20 сек, затем Ctrl+C
+DEV=$(sudo iptsd-find-hidraw 2>/dev/null | head -1)
+[ -z "$DEV" ] && { echo "hidraw для тача не найден"; exit 1; }
+UNIT="iptsd@$(systemd-escape --path "$DEV").service"
+echo "Устройство: $DEV"
+sudo systemctl stop "$UNIT"
+sudo iptsd-calibrate "$DEV" || true
+sudo systemctl start "$UNIT"
+echo "Пришли рекомендуемые значения — внесём в configs/iptsd/iptsd.conf"

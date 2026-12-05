@@ -83,3 +83,7 @@ done
 /system/bin/cmd overlay enable com.android.internal.systemui.navbar.gestural 2>/dev/null || true
 /system/bin/settings put secure back_gesture_inset_scale_left 0
 /system/bin/settings put secure back_gesture_inset_scale_right 1
+# 7. Ускоренные анимации
+/system/bin/settings put global window_animation_scale 0.5
+/system/bin/settings put global transition_animation_scale 0.5
+/system/bin/settings put global animator_duration_scale 0.5
