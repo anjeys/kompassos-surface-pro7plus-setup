@@ -23,8 +23,9 @@ mkdir -p ~/.config/autostart
 cp "$DIR/configs/kde/input-remapper-autoload.desktop" ~/.config/autostart/ 2>/dev/null || true
 cp "$DIR/configs/kde/kwinrulesrc" ~/.config/kwinrulesrc 2>/dev/null || true
 cp "$DIR/configs/kde/kwinoutputconfig.json" ~/.config/kwinoutputconfig.json 2>/dev/null || true
-cp "$DIR/configs/kde/plasmashellrc" ~/.config/plasmashellrc 2>/dev/null || true
-kscreen-doctor output.eDP-1.mode.1 output.eDP-1.scale.2.4 2>/dev/null || true
+kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel 2" --key panelVisibility 1 2>/dev/null || true
+kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel 2" --key floating 1 2>/dev/null || true
+kscreen-doctor output.eDP-1.scale.2.4 2>/dev/null || true
 
 echo "[5/8] Настройка мультитача Surface Pro 7+ (iptsd keep-running + скрытие сырого дубля ithc)..."
 sudo rm -rf /etc/systemd/system/iptsd@.service.d
@@ -105,5 +106,13 @@ if [ -f /var/lib/waydroid/waydroid.cfg ]; then
     sudo sed -i '/^persist\.waydroid\.no_background_subsurface/d' /var/lib/waydroid/waydroid.cfg
     echo "persist.waydroid.no_background_subsurface = true" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     echo "persist.waydroid.fake_wifi = *" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    sudo waydroid upgrade -o >/dev/null 2>&1 || true
+fi
+
+# Анти-мигание SurfaceFlinger: читается при старте SF, поэтому должно быть в waydroid.cfg
+if [ -f /var/lib/waydroid/waydroid.cfg ]; then
+    sudo sed -i '/^debug\.sf\.latch_unsignaled/d; /^debug\.sf\.disable_backpressure/d' /var/lib/waydroid/waydroid.cfg
+    echo "debug.sf.latch_unsignaled = 0" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
+    echo "debug.sf.disable_backpressure = 1" | sudo tee -a /var/lib/waydroid/waydroid.cfg >/dev/null
     sudo waydroid upgrade -o >/dev/null 2>&1 || true
 fi

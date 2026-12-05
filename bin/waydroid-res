@@ -33,3 +33,10 @@ sudo waydroid shell -- wm density "${D}"
 sudo sed -i -E "s|^/system/bin/wm size .*|/system/bin/wm size ${W}x${H}|; s|^/system/bin/wm density .*|/system/bin/wm density ${D}|" /var/lib/waydroid/overlay/system/etc/resetprop.sh
 sudo waydroid shell -- wm size
 sudo waydroid shell -- wm density
+# синхронизация репо
+R="$HOME/kompassos-surface-pro7plus-setup"
+if [ -d "$R" ]; then
+  sudo cat /var/lib/waydroid/overlay/system/etc/resetprop.sh > "$R/configs/waydroid/resetprop.sh"
+  sudo cat /var/lib/waydroid/overlay/system/etc/init/mesa_spoof.rc > "$R/configs/waydroid/mesa_spoof.rc"
+  echo "[i] репо обновлено — не забудь git commit"
+fi

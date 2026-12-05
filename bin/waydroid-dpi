@@ -9,3 +9,10 @@ sudo sed -i -E "s|resetprop -n ro\.sf\.lcd_density .*|resetprop -n ro.sf.lcd_den
 sudo sed -i -E "s|^/system/bin/wm density .*|/system/bin/wm density ${DPI}|" /var/lib/waydroid/overlay/system/etc/resetprop.sh
 sudo waydroid shell -- wm density "$DPI" 2>/dev/null || true
 echo "[OK] Готово! (Для обновления размера джойстика в Unity перезапусти Waydroid: waydroid-play)"
+# синхронизация репо
+R="$HOME/kompassos-surface-pro7plus-setup"
+if [ -d "$R" ]; then
+  sudo cat /var/lib/waydroid/overlay/system/etc/resetprop.sh > "$R/configs/waydroid/resetprop.sh"
+  sudo cat /var/lib/waydroid/overlay/system/etc/init/mesa_spoof.rc > "$R/configs/waydroid/mesa_spoof.rc"
+  echo "[i] репо обновлено — не забудь git commit"
+fi

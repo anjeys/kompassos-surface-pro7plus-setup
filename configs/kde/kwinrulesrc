@@ -2,9 +2,9 @@
 Order=chrome-fix,chrome-dev,steam-flathub-fix,waydroid-fullscreen
 
 [waydroid-fullscreen]
+Description=Waydroid Fullscreen 3:2 No Panel
 closeable=false
 closeablerule=2
-Description=Waydroid Fullscreen 3:2 No Panel
 decorationpolicy=none
 decorationpolicyrule=2
 fullscreen=true
